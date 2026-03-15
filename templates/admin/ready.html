@@ -1,0 +1,56 @@
+
+
+{% extends 'admin/base.html' %}
+
+{% block title %}Admin Ready{% endblock %}
+
+{% block content %}
+<style>
+body{display:flex;justify-content:center;align-items:center;min-height:100vh;}
+.ready-container {
+    max-width: 500px;
+    margin: 0 auto;
+    text-align: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.9);
+    padding: 40px 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+.ready-title {
+    font-size: 28px;
+    color: #333;
+    margin-top: 5px;
+}
+.ready-desc {
+    font-size: 16px;
+    color: #555;
+    margin-bottom: 30px;
+}
+.go-online-btn {
+    display: inline-block;
+    padding: 14px 28px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+    background: #e67e22;
+    border: none;
+    border-radius: 25px;
+    text-decoration: none;
+    transition: background 0.3s;
+}
+.go-online-btn:hover {
+    background: #cf711e;
+}
+</style>
+
+<div class="ready-container">
+    <h2 class="ready-title">Administrator Portal</h2>
+    <hr>
+    <p class="ready-desc">
+        Your account is authenticated but currently offline. Click the button below when you're ready
+        to begin managing the system.
+    </p>
+    <a href="{{ url_for('admin.admin_go_online') }}" class="go-online-btn">Go Online</a>
+</div>
+{% endblock %}

@@ -1,0 +1,409 @@
+<!-- Global Chat Widget - Include this in templates that need chat access -->
+<style>
+    .chat-widget-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 9998;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .chat-widget-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    .chat-widget-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .chat-widget-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #ff4444;
+        color: white;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        display: none;
+    }
+
+    .chat-widget-badge.active {
+        display: flex;
+    }
+
+    .chat-widget-modal {
+        display: none;
+        position: fixed;
+        bottom: 90px;
+        right: 20px;
+        width: 380px;
+        height: 500px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 40px rgba(0, 0, 0, 0.16);
+        flex-direction: column;
+        z-index: 9998;
+        animation: slideUp 0.3s ease;
+    }
+
+    .chat-widget-modal.active {
+        display: flex;
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .chat-widget-header {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: bold;
+    }
+
+    .chat-widget-header-title {
+        flex: 1;
+    }
+
+    .chat-widget-close-btn {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chat-widget-close-btn:hover {
+        opacity: 0.8;
+    }
+
+    .chat-widget-messages {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        background: #f5f5f5;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .chat-widget-message {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .chat-widget-message.sent {
+        justify-content: flex-end;
+    }
+
+    .chat-widget-message.received {
+        justify-content: flex-start;
+    }
+
+    .chat-widget-message-bubble {
+        max-width: 70%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.4;
+        word-wrap: break-word;
+    }
+
+    .chat-widget-message.sent .chat-widget-message-bubble {
+        background: #dcf8c6;
+        color: #000;
+    }
+
+    .chat-widget-message.received .chat-widget-message-bubble {
+        background: #e2e2e2;
+        color: #000;
+    }
+
+    .chat-widget-message.received .chat-widget-message-bubble.admin {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .chat-widget-input-area {
+        padding: 12px;
+        border-top: 1px solid #ddd;
+        display: flex;
+        gap: 8px;
+        background: white;
+        border-radius: 0 0 12px 12px;
+    }
+
+    .chat-widget-input {
+        flex: 1;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-family: Arial, sans-serif;
+        resize: none;
+        max-height: 100px;
+    }
+
+    .chat-widget-input:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 4px rgba(0, 123, 255, 0.3);
+    }
+
+    .chat-widget-send-btn {
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.3s;
+    }
+
+    .chat-widget-send-btn:hover {
+        background: #0056b3;
+    }
+
+    .chat-widget-send-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 480px) {
+        .chat-widget-modal {
+            width: calc(100vw - 40px);
+            height: 400px;
+            bottom: 80px;
+        }
+    }
+</style>
+
+<div class="chat-widget-container" id="chatWidgetContainer">
+    <button class="chat-widget-btn" onclick="toggleChatWidget()" title="Open Chat">
+        💬
+        <div class="chat-widget-badge" id="chatWidgetBadge">0</div>
+    </button>
+
+    <div class="chat-widget-modal" id="chatWidgetModal">
+        <div class="chat-widget-header">
+            <div class="chat-widget-header-title">Messages</div>
+            <button class="chat-widget-close-btn" onclick="toggleChatWidget()">✕</button>
+        </div>
+        <div class="chat-widget-messages" id="chatWidgetMessages"></div>
+        <div class="chat-widget-input-area">
+            <textarea class="chat-widget-input" id="chatWidgetInput" placeholder="Type message..." rows="1"></textarea>
+            <button class="chat-widget-send-btn" onclick="sendChatWidgetMessage()" id="chatWidgetSendBtn">➤</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const LOGGED_IN = {{ (session.get('user_id') is not none) | tojson }};
+
+    function toggleChatWidget() {
+        if (!LOGGED_IN) {
+            alert('Please log in to access chat');
+            window.location.href = "{{ url_for('user.login') }}";
+            return;
+        }
+        const modal = document.getElementById('chatWidgetModal');
+        modal.classList.toggle('active');
+        if (modal.classList.contains('active')) {
+            loadChatWidgetMessages();
+            document.getElementById('chatWidgetInput').focus();
+        }
+    }
+
+    // Utility to safely escape HTML in text content
+    function escapeHtml(text) {
+        if (!text) return '';
+        return String(text).replace(/[&<>"']/g, function (s) {
+            return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#039;"})[s];
+        });
+    }
+
+    async function loadChatWidgetMessages() {
+        try {
+            const res = await fetch('/api/messages');
+            if (!res.ok) return;
+            const messages = await res.json();
+            
+            const messagesContainer = document.getElementById('chatWidgetMessages');
+            messagesContainer.innerHTML = '';
+
+            messages.forEach(msg => {
+                const div = document.createElement('div');
+                const isSent = msg.sender_type === 'user';
+                div.className = `chat-widget-message ${isSent ? 'sent' : 'received'}`;
+                
+                const bubble = document.createElement('div');
+                const adminClass = msg.sender_type === 'admin' ? 'admin' : '';
+                bubble.className = `chat-widget-message-bubble ${adminClass}`;
+                
+                // Handle image messages or images embedded in order content
+                let content = msg.content || '';
+                if (msg.message_type === 'image') {
+                    bubble.innerHTML = `<img src="${escapeHtml(content)}" style="max-width:100%;border-radius:8px;margin-top:5px;" alt="Product" onerror="this.style.display='none'">`;
+                } else if (content.includes('Product Image:')) {
+                    // Split by Product Image line
+                    const parts = content.split('\n');
+                    let textContent = '';
+                    let imageUrl = '';
+                    
+                    parts.forEach(line => {
+                        if (line.startsWith('Product Image:')) {
+                            imageUrl = line.replace('Product Image:', '').trim();
+                        } else {
+                            textContent = line;
+                        }
+                    });
+
+                    // Normalize image URL (convert backslashes and ensure leading slash or http)
+                    if (imageUrl) {
+                        imageUrl = imageUrl.replace(/\\\\/g, '/');
+                        imageUrl = imageUrl.replace(/\\/g, '/');
+                        if (!imageUrl.startsWith('/') && !imageUrl.startsWith('http')) {
+                            if (imageUrl.startsWith('static/')) imageUrl = '/' + imageUrl;
+                            else imageUrl = '/' + imageUrl;
+                        }
+                    }
+
+                    if (imageUrl) {
+                        bubble.innerHTML = `${escapeHtml(textContent)}<br><img src="${escapeHtml(imageUrl)}" style="max-width:100%;border-radius:8px;margin-top:5px;" alt="Product" onerror="this.style.display='none'">`;
+                    } else {
+                        bubble.textContent = content;
+                    }
+                } else {
+                    bubble.textContent = content;
+                }
+                
+                div.appendChild(bubble);
+                messagesContainer.appendChild(div);
+            });
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            updateChatWidgetUnreadCount();
+        } catch (e) {
+            console.error('Failed to load chat messages:', e);
+        }
+    }
+
+    async function sendChatWidgetMessage() {
+        const input = document.getElementById('chatWidgetInput');
+        const message = input.value.trim();
+        
+        if (!message) return;
+
+        try {
+            const res = await fetch('/api/send-message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message, message_type: 'text' })
+            });
+            
+            if (!res.ok) throw new Error('Failed to send message');
+            
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Reload messages
+            loadChatWidgetMessages();
+        } catch (e) {
+            console.error('Error sending message:', e);
+            alert('Failed to send message');
+        }
+    }
+
+    async function updateChatWidgetUnreadCount() {
+        try {
+            const res = await fetch('/api/unread-count');
+            if (!res.ok) return;
+            const data = await res.json();
+            const badge = document.getElementById('chatWidgetBadge');
+            const count = data.unread_count || 0;
+            
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.add('active');
+            } else {
+                badge.classList.remove('active');
+            }
+        } catch (e) {
+            console.error('Failed to update unread count:', e);
+        }
+    }
+
+    // Auto-expand textarea
+    document.addEventListener('DOMContentLoaded', () => {
+        const input = document.getElementById('chatWidgetInput');
+        if (input) {
+            input.addEventListener('input', () => {
+                input.style.height = 'auto';
+                input.style.height = Math.min(input.scrollHeight, 100) + 'px';
+            });
+        }
+
+        // Update unread count on page load
+        if (LOGGED_IN) {
+            updateChatWidgetUnreadCount();
+            // Poll for new messages every 3 seconds
+            setInterval(updateChatWidgetUnreadCount, 3000);
+        }
+    });
+
+    // Allow Enter to send (Shift+Enter for newline)
+    document.addEventListener('DOMContentLoaded', () => {
+        const input = document.getElementById('chatWidgetInput');
+        if (input) {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendChatWidgetMessage();
+                }
+            });
+        }
+    });
+</script>

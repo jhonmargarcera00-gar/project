@@ -1,0 +1,38 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Order Details{% endblock %}
+
+{% block extra_css %}
+<style>
+  .status-completed { background-color: #d4edda; }
+  .status-cancelled { background-color: #f8d7da; }
+  .status-pending { background-color: #fff3cd; }
+</style>
+{% endblock %}
+
+{% block content %}
+  <h1>📦 Order Details</h1>
+  <hr>
+
+  {% if order %}
+    <div style="max-width: 600px; background-color: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #D35400;">
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #5D2906; margin-bottom: 15px;">Order Information</h3>
+        <p><strong>Order ID:</strong> {{ order.id }}</p>
+        <p><strong>Customer Name:</strong> {{ order.customer_name }}</p>
+        <p><strong>Product:</strong> {{ order.product_name }}</p>
+        <p><strong>Quantity:</strong> {{ order.quantity }}</p>
+        <p><strong>Total Price:</strong> ₱{{ "%.2f"|format(order.total_price) }}</p>
+        <p><strong>Order Date:</strong> {{ order.order_date.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        <p><strong>Status:</strong> <span class="{% if order.status == 'Completed' %}status-completed{% elif order.status == 'Cancelled' %}status-cancelled{% else %}status-pending{% endif %}" style="padding: 5px 10px; border-radius: 4px;">{{ order.status }}</span></p>
+      </div>
+
+      <div>
+        <a href="{{ url_for('admin.admin_order') }}" style="background-color: #5D2906; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; display: inline-block;">← Back to Orders</a>
+      </div>
+    </div>
+  {% else %}
+    <p style="color: #d32f2f;">Order not found</p>
+    <a href="{{ url_for('admin.admin_order') }}" style="background-color: #5D2906; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; display: inline-block;">← Back to Orders</a>
+  {% endif %}
+{% endblock %}

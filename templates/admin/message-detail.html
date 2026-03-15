@@ -1,0 +1,360 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Conversation{% endblock %}
+
+{% block content %}
+<style>
+
+  .chat-container {
+    flex: 1;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 200px);
+  }
+
+  .chat-header {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    padding: 15px;
+    font-weight: bold;
+    font-size: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .chat-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chat-header-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+  }
+
+  .back-btn-small {
+    background: rgb(0, 0, 0);
+    color: rgb(253, 252, 252);
+    border: 1px ridge white;
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.3s;
+  }
+
+  .back-btn-small:hover {
+    background: black;
+    box-shadow: 0px 0px 5px white;
+  }
+
+  .chat-body {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background-color: #fafafa;
+  }
+
+  .message-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .chat-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .message {
+    display: inline-block;
+    max-width: 70%;
+    width: auto;
+    padding: 6px 10px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .sent {
+    background-color: #dcf8c6;
+    color: #000 !important;
+    margin-left: auto;
+    text-align: left;
+    align-self: flex-end;
+  }
+
+  .received {
+    background-color: #f1f1f1;
+    color: #000 !important;
+    margin-right: auto;
+    align-self: flex-start;
+  }
+
+  .message-time {
+    font-size: 10px;
+    color: #555 !important;
+    opacity: 1 !important;
+    margin-top: 2px;
+    text-align: right;
+  }
+
+  .message-image {
+    max-width: 280px;
+    border-radius: 12px;
+    display: block;
+    margin-top: 5px;
+  }
+
+  .chat-footer {
+    padding: 12px;
+    background-color: #f9f9f9;
+    border-top: 1px solid #ddd;
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .input-box {
+    flex: 1;
+    border: 1px solid #ddd;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-family: Arial, sans-serif;
+    min-height: 40px;
+    max-height: 120px;
+    resize: none;
+    overflow-y: auto;
+  }
+
+  .input-box:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+  }
+
+  .send-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+  }
+
+  .send-button:hover {
+    background-color: #0056b3;
+  }
+
+  .upload-icon-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: opacity 0.2s;
+  }
+
+  .upload-icon-btn:hover {
+    opacity: 0.7;
+  }
+
+  .empty-message {
+    text-align: center;
+    color: #999;
+    padding: 20px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-conversation {
+      flex-direction: column;
+    }
+
+    .user-profile-card {
+      width: 100%;
+      position: relative;
+      top: 0;
+    }
+
+    .chat-container {
+      height: 400px;
+    }
+  }
+</style>
+
+    <a href="{{ url_for('admin.admin_messages') }}" >
+      <button class="back-btn-small">⮐</button>
+    </a>
+  </div>
+
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        {% if conversation and conversation[0] and conversation[0].sender_user %}
+          <a href="{{ url_for('admin.admin_view_user', user_id=conversation[0].sender_user.id) }}" style="display:flex;align-items:center;gap:10px;color:white;text-decoration:none;">
+            {% if conversation[0].sender_user.profile_pic %}
+              {% if conversation[0].sender_user.profile_pic.startswith('/') %}
+                <img src="{{ conversation[0].sender_user.profile_pic }}" class="chat-header-avatar" alt="{{ conversation[0].sender_name }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+              {% else %}
+                <img src="{{ url_for('static', filename=conversation[0].sender_user.profile_pic) }}" class="chat-header-avatar" alt="{{ conversation[0].sender_name }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+              {% endif %}
+            {% else %}
+              <div class="chat-header-avatar" style="background:#D35400;display:flex;align-items:center;justify-content:center;font-weight:bold;color:white;width:36px;height:36px;border-radius:50%;"></div>
+            {% endif %}
+            <span>{{ conversation[0].sender_name }}</span>
+          </a>
+        {% else %}
+          {% if conversation and conversation[0] and conversation[0].sender_user and conversation[0].sender_user.profile_pic %}
+            {% if conversation[0].sender_user.profile_pic.startswith('/') %}
+              <img src="{{ conversation[0].sender_user.profile_pic }}" class="chat-header-avatar" alt="{{ conversation[0].sender_name }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+            {% else %}
+              <img src="{{ url_for('static', filename=conversation[0].sender_user.profile_pic) }}" class="chat-header-avatar" alt="{{ conversation[0].sender_name }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+            {% endif %}
+          {% else %}
+            <div class="chat-header-avatar" style="background:#D35400;display:flex;align-items:center;justify-content:center;font-weight:bold;color:white;width:36px;height:36px;border-radius:50%;"></div>
+          {% endif %}
+          <span>{{ conversation[0].sender_name if conversation else 'Conversation' }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="chat-body" id="adminMessagesArea">
+      {% if conversation %}
+        {% for msg in conversation %}
+          {% if msg.sender_type == 'admin' %}
+            <div class="message sent">
+              {% if msg.message_type == 'image' %}
+                <img src="{{ msg.content }}" class="message-image">
+              {% else %}
+                {% set content = msg.content if msg.content else msg.message_content %}
+                {% if 'Product Image:' in content %}
+                  {% set lines = content.split('\n') %}
+                  {% set image_url = None %}
+                  {% for line in lines %}
+                    {% if line.startswith('Product Image:') %}
+                      {% set image_url = line.replace('Product Image:', '').strip() %}
+                    {% endif %}
+                  {% endfor %}
+                  <div>
+                    {% for line in lines %}
+                      {% if not line.startswith('Product Image:') %}
+                        {{ line }}<br>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                  {% if image_url %}
+                    {% set final_src = image_url %}
+                    {% if image_url.startswith('/static/') %}
+                      {% set final_src = image_url %}
+                    {% elif image_url.startswith('static/') %}
+                      {% set final_src = '/' + image_url %}
+                    {% elif image_url.startswith('http') %}
+                      {% set final_src = image_url %}
+                    {% else %}
+                      {% set final_src = url_for('static', filename=image_url) %}
+                    {% endif %}
+                    <img src="{{ final_src }}" style="max-width:100%;border-radius:8px;margin-top:8px;max-height:300px;" alt="Product" onerror="this.style.display='none'">
+                  {% endif %}
+                {% else %}
+                  {{ content }}
+                {% endif %}
+              {% endif %}
+              <div class="message-time">{{ msg.created_at.strftime('%H:%M') }}</div>
+            </div>
+          {% else %}
+            <div class="message-row">
+              {% if msg.sender_user and msg.sender_user.profile_pic %}
+                {% if msg.sender_user.profile_pic.startswith('/') %}
+                  <img src="{{ msg.sender_user.profile_pic }}" class="chat-avatar" alt="{{ msg.sender_name }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                {% else %}
+                  <img src="{{ url_for('static', filename=msg.sender_user.profile_pic) }}" class="chat-avatar" alt="{{ msg.sender_name }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                {% endif %}
+              {% else %}
+                <div class="chat-avatar" style="background:#D35400;display:flex;align-items:center;justify-content:center;font-weight:bold;color:white;width:36px;height:36px;border-radius:50%;"></div>
+              {% endif %}
+
+              <div class="message received">
+                {% if msg.message_type == 'image' %}
+                  <img src="{{ msg.content }}" class="message-image">
+                {% else %}
+                  {% set content = msg.content if msg.content else msg.message_content %}
+                  {% if 'Product Image:' in content %}
+                    {% set lines = content.split('\n') %}
+                    {% set image_url = None %}
+                    {% for line in lines %}
+                      {% if line.startswith('Product Image:') %}
+                        {% set image_url = line.replace('Product Image:', '').strip() %}
+                      {% endif %}
+                    {% endfor %}
+                    <div>
+                      {% for line in lines %}
+                        {% if not line.startswith('Product Image:') %}
+                          {{ line }}<br>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                    {% if image_url %}
+                      {% set final_src = image_url %}
+                      {% if image_url.startswith('/static/') %}
+                        {% set final_src = image_url %}
+                      {% elif image_url.startswith('static/') %}
+                        {% set final_src = '/' + image_url %}
+                      {% elif image_url.startswith('http') %}
+                        {% set final_src = image_url %}
+                      {% else %}
+                        {% set final_src = url_for('static', filename=image_url) %}
+                      {% endif %}
+                      <img src="{{ final_src }}" style="max-width:100%;border-radius:8px;margin-top:8px;max-height:300px;" alt="Product" onerror="this.style.display='none'">
+                    {% endif %}
+                  {% else %}
+                    {{ content }}
+                  {% endif %}
+                {% endif %}
+                <div class="message-time">{{ msg.created_at.strftime('%H:%M') }}</div>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <div class="empty-message">No messages in this conversation</div>
+      {% endif %}
+    </div>
+
+    <div class="chat-footer">
+      <form method="POST" style="display:flex;gap:8px;width:100%;align-items:flex-end;" enctype="multipart/form-data">
+          <button type="button" class="upload-icon-btn"
+            onclick="document.getElementById('adminImageInput').click()">📷</button>
+
+
+        <input type="file" id="adminImageInput" name="reply_image" accept="image/*" style="display:none">
+
+        <textarea name="reply" class="input-box" placeholder="Type your reply here..."></textarea>
+
+        <button type="submit" class="send-button">Send</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const messagesArea = document.getElementById('adminMessagesArea');
+  messagesArea.scrollTop = messagesArea.scrollHeight;
+</script>
+{% endblock %}

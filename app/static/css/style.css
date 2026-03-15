@@ -1,0 +1,456 @@
+:root{ /* Define CSS custom properties for color variables */
+  --wood-dark:#3a2316; /* Dark wood color */
+  --wood-mid:#6b4226; /* Medium wood color */
+  --wood-light:#a47148; /* Light wood color */
+  --cream:#f5efe6; /* Cream color */
+  --highlight:#ffd59a; /* Highlight color */
+}
+
+*{ /* Universal selector for all elements */
+  box-sizing:border-box; /* Include padding and border in element's total width and height */
+  font-family:system-ui,sans-serif; /* Set font family */
+  transition: all 0.2s ease-in-out; /* Add transition for all properties */
+}
+
+body{ /* Style for the body element */
+  margin:0; /* Remove default margin */
+  background:radial-gradient(circle,#7a4a2e,#2a190f); /* Set radial gradient background */
+  color:var(--cream); /* Set text color using custom property */
+}
+
+/* ===== LINKS ===== */
+a{text-decoration:none;} /* Remove underline from links */
+
+/* ===== ADMIN WIDGET BUTTON ===== */
+.category-wheel{ /* Style for the category wheel button */
+  position:fixed; /* Fixed positioning */
+  top:16px; /* Top position */
+  right:16px; /* Right position */
+  width:56px; /* Width */
+  height:56px; /* Height */
+  border-radius:50%; /* Circular border radius */
+  background:linear-gradient(145deg,var(--wood-light),var(--wood-dark)); /* Linear gradient background */
+  display:flex; /* Flexbox display */
+  align-items:center; /* Center align items vertically */
+  justify-content:center; /* Center align items horizontally */
+  font-size:24px; /* Font size */
+  cursor:pointer; /* Pointer cursor */
+  z-index:1000; /* High z-index */
+  box-shadow:0 4px 8px rgba(0,0,0,0.3); /* Box shadow */
+}
+.category-wheel:hover{ /* Hover state for category wheel */
+  transform: scale(1.1); /* Scale up on hover */
+  box-shadow:0 0 18px var(--highlight); /* Enhanced box shadow */
+}
+.category-wheel.active{ /* Active state for category wheel */
+  background:var(--highlight); /* Highlight background */
+  color:var(--wood-dark); /* Dark wood text color */
+}
+
+/* ===== ADMIN WIDGET PANEL ===== */
+.category-panel{ /* Style for the category panel */
+  position:fixed; /* Fixed positioning */
+  top:80px; /* Top position */
+  right:16px; /* Right position */
+  width:300px; /* Width */
+  max-height:600px; /* Maximum height */
+  background:linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%); /* Linear gradient background */
+  padding:16px; /* Padding */
+  border-radius:16px; /* Border radius */
+  display:none; /* Hidden by default */
+  z-index:999; /* High z-index */
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5); /* Box shadow */
+  transform: translateX(20px) translateY(-10px); /* Initial transform */
+  opacity:0; /* Initial opacity */
+  transition: all 0.3s ease-in-out; /* Transition */
+  overflow-y:auto; /* Vertical scroll */
+}
+.category-panel.show{ /* Show state for category panel */
+  display:block; /* Display as block */
+  transform: translateX(0) translateY(0); /* Reset transform */
+  opacity:1; /* Full opacity */
+}
+
+/* ===== WIDGET SECTIONS ===== */
+.widget-section{ /* Style for widget sections */
+  margin-bottom:16px; /* Bottom margin */
+  padding-bottom:12px; /* Bottom padding */
+  border-bottom:1px solid rgba(255,255,255,0.1); /* Bottom border */
+}
+.widget-section:last-child{ /* Last child of widget sections */
+  border-bottom:none; /* No bottom border */
+  margin-bottom:0; /* No bottom margin */
+}
+.widget-section-title{ /* Style for widget section titles */
+  font-size:12px; /* Font size */
+  font-weight:bold; /* Bold font weight */
+  color:var(--highlight); /* Highlight color */
+  text-transform:uppercase; /* Uppercase text */
+  margin-bottom:8px; /* Bottom margin */
+  letter-spacing:1px; /* Letter spacing */
+}
+
+/* ===== STATS ROW ===== */
+.stat-item{ /* Style for stat items */
+  display:flex; /* Flexbox display */
+  justify-content:space-between; /* Space between items */
+  align-items:center; /* Center align items */
+  padding:8px 0; /* Vertical padding */
+  font-size:14px; /* Font size */
+}
+.stat-label{ /* Style for stat labels */
+  color:rgba(255,255,255,0.7); /* Semi-transparent white color */
+}
+.stat-value{ /* Style for stat values */
+  font-weight:bold; /* Bold font weight */
+  color:var(--highlight); /* Highlight color */
+  font-size:16px; /* Font size */
+}
+
+/* ===== WIDGET MENU ITEMS ===== */
+.widget-menu-item{ /* Style for widget menu items */
+  display:flex; /* Flexbox display */
+  align-items:center; /* Center align items */
+  padding:10px; /* Padding */
+  margin:6px 0; /* Vertical margin */
+  background:rgba(255,255,255,0.05); /* Semi-transparent background */
+  border-radius:8px; /* Border radius */
+  cursor:pointer; /* Pointer cursor */
+  transition:all 0.2s; /* Transition */
+  text-decoration:none; /* No text decoration */
+  color:var(--cream); /* Cream color */
+  font-size:13px; /* Font size */
+}
+.widget-menu-item:hover{ /* Hover state for widget menu items */
+  background:var(--highlight); /* Highlight background */
+  color:var(--wood-dark); /* Dark wood color */
+  transform: translateX(4px); /* Translate on hover */
+}
+.widget-menu-icon{ /* Style for widget menu icons */
+  margin-right:8px; /* Right margin */
+  font-size:16px; /* Font size */
+}
+
+/* ===== PROFILE SECTION ===== */
+.widget-profile{ /* Style for widget profile section */
+  text-align:center; /* Center text alignment */
+  padding:10px 0; /* Vertical padding */
+}
+.profile-name{ /* Style for profile name */
+  font-weight:bold; /* Bold font weight */
+  margin-bottom:4px; /* Bottom margin */
+}
+.profile-role{ /* Style for profile role */
+  font-size:12px; /* Font size */
+  color:rgba(255,255,255,0.6); /* Semi-transparent white color */
+}
+
+
+/* ===== MAIN CONTAINER ===== */
+.container{ /* Style for main container */
+  padding:90px 16px; /* Padding */
+  max-width:1200px; /* Maximum width */
+  margin:auto; /* Center margin */
+}
+
+
+/* ===== BUTTONS ===== */
+button{ /* Style for buttons */
+  padding:12px; /* Padding */
+  border:none; /* No border */
+  border-radius:10px; /* Border radius */
+  cursor:pointer; /* Pointer cursor */
+  font-weight:bold; /* Bold font weight */
+  transition: all 0.2s; /* Transition */
+}
+button:hover{ /* Hover state for buttons */
+  transform: translateY(-2px) scale(1.02); /* Transform on hover */
+}
+.primary{ /* Style for primary buttons */
+  background:var(--wood-light); /* Light wood background */
+  color:#fff; /* White text color */
+}
+.secondary{ /* Style for secondary buttons */
+  background:#555; /* Gray background */
+  color:#fff; /* White text color */
+}
+
+/* ===== PRODUCTS ===== */
+.product-card{ /* Style for product cards */
+  background:linear-gradient(#7a4a2e,#4b2e1e); /* Linear gradient background */
+  border-radius:18px; /* Border radius */
+  overflow:hidden; /* Hide overflow */
+  box-shadow: 0 8px 16px rgba(0,0,0,0.4); /* Box shadow */
+  transition: transform 0.2s, box-shadow 0.2s; /* Transition */
+}
+.product-card:hover{ /* Hover state for product cards */
+  transform: translateY(-5px) scale(1.02); /* Transform on hover */
+  box-shadow: 0 12px 24px rgba(0,0,0,0.5); /* Enhanced box shadow */
+}
+.product-card img{ /* Style for product card images */
+  width:100%; /* Full width */
+  aspect-ratio:1080/1350; /* Aspect ratio */
+  object-fit:cover; /* Cover object fit */
+  transition: transform 0.3s ease; /* Transition */
+}
+.product-card img:hover{ /* Hover state for product card images */
+  transform: scale(1.05); /* Scale up on hover */
+}
+.product-info{ /* Style for product info */
+  padding:12px; /* Padding */
+}
+
+/* ===== FORM ELEMENTS ===== */
+input, select{ /* Style for input and select elements */
+  width:100%; /* Full width */
+  padding:12px; /* Padding */
+  margin:6px 0; /* Vertical margin */
+  border-radius:8px; /* Border radius */
+  border:none; /* No border */
+}
+
+/* Inventory and admin form helpers removed to reduce unused styles. */
+/* ===== MESSAGE STYLES ===== */
+    .message-box { /* Style for message boxes */
+      border: 1px solid #ccc; /* Solid border */
+      padding: 10px; /* Padding */
+      margin: 10px 0; /* Vertical margin */
+    }
+    .message-unread { /* Style for unread messages */
+      background-color: #fffacd; /* Light yellow background */
+    }
+    .message-read { /* Style for read messages */
+      background-color: #f0f0f0; /* Light gray background */
+    }
+
+/* ===== MESSENGER CONVERSATIONS LIST ===== */
+.conversations-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  max-width: 600px;
+}
+
+.conversation-item {
+  background: linear-gradient(135deg, rgba(107, 66, 38, 0.3), rgba(58, 35, 22, 0.3));
+  border-left: 4px solid var(--highlight);
+  padding: 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  color: var(--cream);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.conversation-item:hover {
+  background: linear-gradient(135deg, rgba(107, 66, 38, 0.5), rgba(58, 35, 22, 0.5));
+  transform: translateX(5px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.conversation-info h3 {
+  margin: 0 0 5px 0;
+  font-size: 16px;
+}
+
+.conversation-preview {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 300px;
+}
+
+.conversation-time {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.unread-badge {
+  background: var(--highlight);
+  color: var(--wood-dark);
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: bold;
+  margin-left: 10px;
+}
+
+/* ===== MESSENGER CHAT INTERFACE ===== */
+.chat-container {
+  max-width: 700px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, rgba(107, 66, 38, 0.2), rgba(58, 35, 22, 0.2));
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  height: 600px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.chat-header {
+  background: linear-gradient(135deg, var(--wood-mid), var(--wood-dark));
+  padding: 16px;
+  border-radius: 12px 12px 0 0;
+  border-bottom: 2px solid var(--highlight);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.back-btn {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: var(--cream);
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.back-btn:hover {
+  background: var(--highlight);
+  color: var(--wood-dark);
+}
+
+.messages-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.message {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.message-customer {
+  justify-content: flex-start;
+}
+
+.message-admin {
+  justify-content: flex-end;
+}
+
+.message-bubble {
+  max-width: 60%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  word-wrap: break-word;
+  font-size: 14px;
+}
+
+.message-customer .message-bubble {
+  background: rgba(255,255,255,0.1);
+  border-left: 3px solid var(--highlight);
+  color: var(--cream);
+}
+
+.message-admin .message-bubble {
+  background: var(--highlight);
+  color: var(--wood-dark);
+  font-weight: 500;
+}
+
+.message-time {
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 4px;
+  text-align: center;
+}
+
+.message-admin .message-time {
+  text-align: right;
+}
+
+.reply-area {
+  padding: 16px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  background: linear-gradient(135deg, rgba(58, 35, 22, 0.3), rgba(107, 66, 38, 0.2));
+  border-radius: 0 0 12px 12px;
+}
+
+.reply-form {
+  display: flex;
+  gap: 10px;
+}
+
+.reply-form textarea {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--highlight);
+  background: rgba(255,255,255,0.05);
+  color: var(--cream);
+  font-size: 14px;
+  resize: none;
+  height: 50px;
+}
+
+.reply-form textarea:focus {
+  outline: none;
+  border-color: var(--highlight);
+  box-shadow: 0 0 8px rgba(255, 213, 154, 0.2);
+}
+
+.reply-form button {
+  padding: 12px 20px;
+  background: var(--highlight);
+  color: var(--wood-dark);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+
+.reply-form button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(255, 213, 154, 0.3);
+}
+
+/* ===== FORM STYLES ===== */
+.form-group {
+  margin: 15px 0;
+}
+
+.form-group label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}
+
+/* ===== UTILITY CLASSES ===== */
+.text-center {
+  text-align: center;
+}
+
+.no-decoration {
+  text-decoration: none;
+}
+
+.inline-form {
+  display: inline;
+}

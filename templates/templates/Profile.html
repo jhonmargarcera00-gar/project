@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - CiTea Coolers</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f8f8;
+        }
+
+        .top-nav-bar {
+            background-color: #5D2906;
+            border-bottom: 2px solid #D35400;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            flex-wrap: wrap;
+        }
+
+        .nav-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FFD700;
+            margin-right: 30px;
+            display:flex;
+            align-items: center;
+        }
+
+        .nav-logo {
+            height: 40px;   /* adjust mo kung gusto mo mas malaki */
+            width: auto;
+            object-fit: contain;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .nav-links a, .nav-links button {
+            text-decoration: none;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            transition: color 0.3s;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .nav-links a:hover, .nav-links button:hover {
+            color: #FFD700;
+        }
+
+        .main-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #D35400;
+            color: #5D2906;
+        }
+
+        .profile-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .profile-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .profile-sidebar {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            background-color: #D35400;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            object-fit: cover;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-avatar:hover::after {
+            content: '📷';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+        }
+
+        #profilePicInput {
+            display: none;
+        }
+
+        .upload-status {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .upload-status.success {
+            color: #4caf50;
+            font-weight: 600;
+        }
+
+        .upload-status.error {
+            color: #d32f2f;
+            font-weight: 600;
+        }
+
+        .profile-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .profile-email {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+            word-break: break-all;
+        }
+
+        .profile-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .content-section {
+            margin-bottom: 30px;
+        }
+
+        .content-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #D35400;
+            color: #5D2906;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .info-value {
+            color: #666;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: #f8f8f8;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            border-left: 4px solid #D35400;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #D35400;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .btn-logout {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .btn-logout:hover {
+            background-color: #c62828;
+        }
+
+        /* Chat Modal Styles */
+        .chat-modal {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 450px;
+            max-height: 600px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+            display: none;
+            flex-direction: column;
+            z-index: 9999;
+            border: 1px solid #ddd;
+            overflow: hidden;
+        }
+
+        .chat-modal.open {
+            display: flex;
+        }
+
+        .chat-modal-header {
+            background: linear-gradient(135deg, #5D2906, #D35400);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .chat-close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-bubble {
+            display: flex;
+            justify-content: flex-end;
+            animation: slideIn 0.3s ease;
+        }
+
+        .chat-bubble.admin {
+            justify-content: flex-start;
+        }
+
+        .chat-bubble-content {
+            max-width: 70%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            word-wrap: break-word;
+            font-size: 13px;
+            line-height: 1.3;
+        }
+
+        .chat-bubble.user .chat-bubble-content {
+            background: #D35400;
+            color: white;
+            border-radius: 10px 0px 10px 10px;
+        }
+
+        .chat-bubble.admin .chat-bubble-content {
+            background: #E5E5EA;
+            color: black;
+            border-radius: 0px 10px 10px 10px;
+        }
+
+        .chat-bubble .chat-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 3px;
+            padding: 0 5px;
+        }
+
+        .empty-chat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .chat-input-area {
+            padding: 12px;
+            background: white;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            resize: none;
+            max-height: 80px;
+            font-family: Arial, sans-serif;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #D35400;
+            box-shadow: 0 0 5px rgba(211, 84, 0, 0.3);
+        }
+
+        .chat-send-btn {
+            background: #D35400;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 50px;
+            font-size: 18px;
+        }
+
+        .chat-send-btn:hover {
+            background: #E67E22;
+        }
+
+        .chat-send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .back-btn-small {
+            background-color: #5D2906;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3ms;
+        }
+
+        .back-btn-small:hover {
+            background: #D35400;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .chat-modal {
+                width: 100%;
+                height: 100%;
+                bottom: 0;
+                right: 0;
+                border-radius: 0;
+                max-height: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="top-nav-bar">
+        <div class="nav-brand">
+    <img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="CiTea Coolers" class="nav-logo">
+    <div class="nav-brand"> CiTea Coolers</div>
+</div>
+        <div class="nav-links">
+            {% if not admin_view %}
+            <a href="{{ url_for('user.index') }}">Home</a>
+            <a href="{{ url_for('user.menu') }}">Menu</a>
+            <a href="{{ url_for('user.profile') }}">Profile</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="main-container">
+        {% if admin_view %}
+            <a href="{{ url_for('admin.admin_messages') }}" class="back-btn-small" style="margin-bottom:15px;display:inline-block;">⮐</a>
+        {% endif %}
+        <h1 class="section-title">👤 {% if admin_view %}Profile of {{ user.username }}{% else %}My Profile{% endif %}</h1>
+
+        <div class="profile-container">
+            <div class="profile-sidebar">
+                <div class="profile-avatar" {% if not admin_view %}onclick="document.getElementById('profilePicInput').click()"{% endif %}>
+                    {% if user.profile_pic %}
+                        <img src="{% if user.profile_pic.startswith('/') %}{{ user.profile_pic }}{% else %}{{ url_for('static', filename=user.profile_pic) }}{% endif %}" alt="Profile Picture" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                    {% else %}
+                        👤
+                    {% endif %}
+                </div>
+                {% if not admin_view %}
+                <input type="file" id="profilePicInput" accept="image/*" onchange="uploadProfilePic(event)">
+                {% endif %}
+                <div class="profile-name">{{ user.username if user else 'Guest User' }}</div>
+                <div class="profile-email">{{ user.email if user else 'Not logged in' }}</div>
+                <div class="upload-status" id="uploadStatus"></div>
+                {% if not admin_view %}
+                <button class="btn-logout" onclick="logout()">Logout</button>
+                {% endif %}
+            </div>
+
+            <div class="profile-content">
+                <div class="content-section">
+                    <div class="content-title">📊 Account Statistics</div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">{{ total_orders }}</div>
+                            <div class="stat-label">Total Orders</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">₱{{ "%.2f"|format(total_spent) }}</div>
+                            <div class="stat-label">Total Spent</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ pending_count }}</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ unread_messages }}</div>
+                            <div class="stat-label">Unread Messages</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="content-title">ℹ️ Account Information</div>
+                    <div class="info-item">
+                        <span class="info-label">Username:</span>
+                        <span class="info-value">{{ user.username if user else 'N/A' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value">{{ user.email if user else 'N/A' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Member Since:</span>
+                        <span class="info-value">N/A</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Account Status:</span>
+                        <span class="info-value" style="color: #388e3c; font-weight: bold;">Active</span>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="content-title">🔐 Recent Activity</div>
+                    <div class="info-item">
+                        <span class="info-label">Last Login:</span>
+                        <span class="info-value">N/A</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Last Purchase:</span>
+                        <span class="info-value">{{ last_purchase.strftime('%Y-%m-%d %H:%M') if last_purchase else 'N/A' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // use server-side logout which redirects to login
+                window.location.href = '/logout';
+            }
+        }
+
+        function uploadProfilePic(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showUploadStatus('File size must be less than 5MB', 'error');
+                return;
+            }
+
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
+            if (!validTypes.includes(file.type)) {
+                showUploadStatus('Only PNG, JPG, and GIF files are allowed', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('profile_pic', file);
+
+            showUploadStatus('Uploading...', '');
+
+            fetch('/upload-profile-pic', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showUploadStatus('Profile picture updated successfully!', 'success');
+                    const profileAvatar = document.querySelector('.profile-avatar');
+                    const img = document.createElement('img');
+                    img.src = data.profile_pic;
+                    profileAvatar.innerHTML = '';
+                    profileAvatar.appendChild(img);
+                    document.getElementById('profilePicInput').value = '';
+                    
+                    setTimeout(() => {
+                        showUploadStatus('', '');
+                    }, 3000);
+                } else {
+                    showUploadStatus('Error: ' + data.error, 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Upload error:', err);
+                showUploadStatus('Failed to upload profile picture', 'error');
+            });
+        }
+
+        function showUploadStatus(message, status) {
+            const statusEl = document.getElementById('uploadStatus');
+            statusEl.textContent = message;
+            statusEl.className = 'upload-status ' + status;
+        }
+    </script>
+    
+    {% if not admin_view %}
+    {% include 'chat_widget.html' %}
+    {% endif %}
+</body>
+</html>
+

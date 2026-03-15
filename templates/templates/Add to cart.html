@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - CiTea Coolers</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f8f8;
+        }
+
+        .top-nav-bar {
+            background-color: #5D2906;
+            border-bottom: 2px solid #D35400;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            flex-wrap: wrap;
+        }
+
+        .nav-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FFD700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            }
+
+            .nav-logo {
+            height: 40px;   /* same size as sidebar */
+            width: auto;
+            display: block;
+            }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #FFD700;
+        }
+
+        .cart-wrapper {
+            position: relative;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #D35400;
+            color: #5D2906;
+        }
+
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .cart-table th {
+            background-color: #5D2906;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .cart-table td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .cart-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .product-col {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .quantity-input {
+            width: 60px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .btn-remove {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-remove:hover {
+            background-color: #c62828;
+        }
+
+        .cart-summary {
+            display: flex;
+            justify-content: flex-end;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .summary-item {
+            text-align: right;
+        }
+
+        .summary-label {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #D35400;
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .btn-primary {
+            background-color: #D35400;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background-color: #E67E22;
+        }
+
+        .btn-secondary {
+            background-color: #5D2906;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7D3910;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 50px 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-text {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="top-nav-bar">
+        <div class="nav-brand">
+            <img src="{{ url_for('static', filename='uploads/logo.png') }}"
+                alt="CiTea Coolers"
+                class="nav-logo">
+            <span>CiTea Coolers</span>
+            </div>
+        <div class="nav-links">
+            <a href="{{ url_for('user.index') }}">Home</a>
+            <a href="{{ url_for('user.menu') }}">Menu</a>
+            <!-- cart text removed; keep cart icon below -->
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('user.profile') }}">Profile</a>
+            {% else %}
+                <a href="{{ url_for('user.login') }}">Login</a>
+            {% endif %}
+            <div class="cart-wrapper" style="position: relative;">
+                🛒
+                <span class="cart-badge" id="cartCount">0</span>
+            </div>
+            <!-- chat badge removed from header; badge lives on chat page only -->
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <h1 class="section-title">🛒 Shopping Cart</h1>
+        <div id="cartContent"></div>
+    </div>
+
+    <script>
+        const LOGGED_IN = {{ (session.get('user_id') is not none) | tojson }};
+
+        async function syncCartFromServer() {
+            if (!LOGGED_IN) return;
+            try {
+                const res = await fetch('/api/cart');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (Array.isArray(data)) {
+                    localStorage.setItem('cart', JSON.stringify(data));
+                }
+            } catch (e) { console.error('Cart sync failed', e); }
+        }
+
+        async function syncCartToServer() {
+            if (!LOGGED_IN) return;
+            try {
+                const cart = JSON.parse(localStorage.getItem('cart')) || [];
+                await fetch('/api/cart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cart)
+                });
+            } catch (e) { console.error('Cart save failed', e); }
+        }
+
+        function displayCart() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let cartContent = document.getElementById('cartContent');
+
+            if (cart.length === 0) {
+                cartContent.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="empty-icon">🛒</div>
+                        <div class="empty-text">Your cart is empty</div>
+                        <a href="{{ url_for('user.menu') }}" class="btn-primary" style="margin-top: 20px;">Continue Shopping</a>
+                    </div>
+                `;
+                updateCartCount();
+                return;
+            }
+
+            let total = 0;
+            let cartHTML = `
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Product</th>
+                            <th>Size</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            cart.forEach((item, index) => {
+                let subtotal = item.price * item.quantity;
+                total += subtotal;
+                cartHTML += `
+                    <tr>
+                        <td><img src="${item.image || ''}" alt="" style="width:50px;height:50px;object-fit:cover;border-radius:4px;" onerror="this.style.display='none'"></td>
+                        <td class="product-col">${item.name}</td>
+                        <td>${item.size ? item.size : ''}</td>
+                        <td>₱${item.price.toFixed(2)}</td>
+                        <td><input type="number" class="quantity-input" value="${item.quantity}" onchange="updateQuantity(${index}, this.value)" min="1"></td>
+                        <td>₱${subtotal.toFixed(2)}</td>
+                        <td><button class="btn-remove" onclick="removeFromCart(${index})">Remove</button></td>
+                    </tr>
+                `;
+            });
+
+            cartHTML += `
+                    </tbody>
+                </table>
+                <div class="cart-summary">
+                    <div class="summary-item">
+                        <div class="summary-label">Total Amount:</div>
+                        <div class="summary-value">₱${total.toFixed(2)}</div>
+                    </div>
+                </div>
+                <div class="cart-actions">
+                    <a href="{{ url_for('user.menu') }}" class="btn-secondary">Continue Shopping</a>
+                    <button onclick="proceedToCheckout()" class="btn-primary">Proceed to Checkout</button>
+                </div>
+            `;
+
+            cartContent.innerHTML = cartHTML;
+            updateCartCount();
+        }
+
+        function updateQuantity(index, newQuantity) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (newQuantity > 0) {
+                cart[index].quantity = parseInt(newQuantity);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                displayCart();
+                if (LOGGED_IN) syncCartToServer();
+            }
+        }
+
+        function removeFromCart(index) {
+            if (confirm('Remove this item from cart?')) {
+                let cart = JSON.parse(localStorage.getItem('cart')) || [];
+                cart.splice(index, 1);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                displayCart();
+                if (LOGGED_IN) syncCartToServer();
+            }
+        }
+
+        function updateCartCount() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        async function proceedToCheckout() {
+            const LOGGED_IN = {{ (session.get('user_id') is not none) | tojson }};
+            
+            if (!LOGGED_IN) {
+                alert('Please log in to checkout');
+                window.location.href = "{{ url_for('user.login') }}";
+                return;
+            }
+
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) {
+                alert('Your cart is empty');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items: cart })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Checkout failed');
+
+                // Clear local cart
+                localStorage.removeItem('cart');
+                
+                // Redirect to chat/conversation
+                window.location.href = "{{ url_for('user.chat') }}";
+            } catch (e) {
+                console.error('proceedToCheckout error', e);
+                alert('Checkout failed: ' + (e.message || e));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (LOGGED_IN) await syncCartFromServer();
+            displayCart();
+        });
+    </script>
+    
+    {% include 'chat_widget.html' %}
+</body>
+</html>
+
+           

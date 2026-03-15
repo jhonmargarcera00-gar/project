@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - CiTea Coolers</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f8f8;
+        }
+
+        .top-nav-bar {
+            background-color: #5D2906;
+            border-bottom: 2px solid #D35400;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            flex-wrap: wrap;
+        }
+
+        .nav-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FFD700;
+            margin-right: 30px;
+            display:flex;
+            align-items: center;
+        }
+
+        .nav-logo {
+            height: 40px;   /* adjust mo kung gusto mo mas malaki */
+            width: auto;
+            object-fit: contain;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #FFD700;
+        }
+
+        .nav-links a.active {
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        .cart-wrapper {
+            position: relative;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .cart-wrapper:hover {
+            transform: scale(1.2);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #D35400;
+            color: #5D2906;
+        }
+
+        .filter-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-btn {
+            background-color: #D35400;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover {
+            background-color: #E67E22;
+        }
+
+        .filter-btn.active {
+            background-color: #5D2906;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 245px;
+            background-color: #f5f5f5;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            object-fit: cover;
+        }
+
+        .product-img img {
+            max-width: 100%;
+            max-height: 200%;
+            object-fit: contain;
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .product-price {
+            font-size: 22px;
+            color: #D35400;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background-color: #D35400;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background-color: #E67E22;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        
+    </style>
+</head>
+<body>
+    <nav class="top-nav-bar">
+        <div class="nav-brand">
+    <img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="CiTea Coolers" class="nav-logo">
+    <div class="nav-brand"> CiTea Coolers</div>
+</div>
+        <div class="nav-links">
+            <a href="{{ url_for('user.index') }}">Home</a>
+            <a href="{{ url_for('user.menu') }}" class="active">Menu</a>
+            <!-- cart text removed; keep cart icon below -->
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('user.profile') }}">Profile</a>
+            {% else %}
+                <a href="{{ url_for('user.login') }}">Login</a>
+                <a href="{{ url_for('user.register') }}">Register</a>
+            {% endif %}
+            <div class="cart-wrapper" onclick="goToCart()" style="position: relative;">
+                🛒
+                <span class="cart-badge" id="cartCount">0</span>
+            </div>
+            <!-- chat badge removed from header; badge lives on chat page only -->
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <h1 class="section-title">☕ Full Menu</h1>
+
+        {% if categories %}
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="filterByCategory(null)">All Categories</button>
+                {% for category in categories %}
+                    <button class="filter-btn" onclick="filterByCategory('{{ category.id }}')">{{ category.name }}</button>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if products %}
+            <div class="product-grid">
+                {% for product in products %}
+                <div class="product-card" data-category-id="{{ product.category_id or '' }}">
+                    {% if product.image %}
+                        <img src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}" class="product-img">
+                    {% else %}
+                        <div class="product-img">
+                            <img src="{{ url_for('static', filename='uploads/logo.png') }}"
+                                alt="product-img"
+                                style="width:100px;height:100px;object-fit:contain;">
+                            
+                            <p style="font-size:small;">No product picture</p>
+                        </div>
+                    {% endif %}
+                    <div class="product-name">{{ product.name }}</div>
+                    <div class="product-price">
+                        {% if product.variants %}
+                            {% for variant in product.variants %}
+                                <div style="font-size: 14px;">{{ variant.size }}: ₱{{ "%.2f"|format(variant.price) }}</div>
+                            {% endfor %}
+                        {% else %}
+                            ₱{{ "%.2f"|format(product.price) }}
+                        {% endif %}
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-primary add-to-cart-btn" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.price }}" data-image="{% if product.image %}{{ url_for('static', filename=product.image) }}{% endif %}" data-variants='{{ product.variants|tojson }}'>Add to Cart</button>
+                        <button class="btn-primary buy-now-btn" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.price }}" data-image="{% if product.image %}{{ url_for('static', filename=product.image) }}{% endif %}" data-variants='{{ product.variants|tojson }}' style="background:#2ecc71;border-color:#27ae60">Buy Now</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                   <img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="empty-state-icon" class="empty-state-icon" style="width: 100px; height: 100px;">
+                </div>
+                <p>No products available at the moment</p>
+                <p style="font-size: 14px; color: #999; margin-top: 10px;">Please check back soon!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const LOGGED_IN = {{ (session.get('user_id') is not none) | tojson }};
+
+
+        function filterByCategory(categoryId) {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (categoryId === null) {
+                // Show all products
+                document.querySelectorAll('.product-card').forEach(card => {
+                    card.style.display = '';
+                });
+            } else {
+                // Filter products by category
+                document.querySelectorAll('.product-card').forEach(card => {
+                    const productCategoryId = card.dataset.categoryId;
+                    if (productCategoryId == categoryId) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+
+            // Show empty state if all products are hidden
+            const visibleProducts = document.querySelectorAll('.product-card:not([style*="display: none"])').length;
+            const emptyState = document.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.style.display = visibleProducts === 0 ? 'block' : 'none';
+            }
+        }
+
+        function goToCart() {
+            window.location.href = "{{ url_for('user.cart') }}";
+        }
+
+        // Modal handling
+        function openSizeModal(id, name, variants, defaultPrice) {
+            const modal = document.getElementById('sizeModal');
+            document.getElementById('modalProductName').textContent = name;
+            document.getElementById('modalProductId').value = id;
+            document.getElementById('modalQuantity').value = 1;
+
+            const optionsContainer = document.getElementById('modalVariants');
+            optionsContainer.innerHTML = '';
+
+            if (variants && variants.length > 0) {
+                variants.forEach((v, i) => {
+                    const label = document.createElement('label');
+                    label.style.display = 'block';
+                    label.innerHTML = `<input type="radio" name="variantOption" value="${i}" ${i === 0 ? 'checked' : ''}> ${v.size} - ₱${parseFloat(v.price).toFixed(2)}`;
+                    optionsContainer.appendChild(label);
+                });
+                optionsContainer.dataset.defaultPrice = variants[0].price;
+            } else {
+                // no variants -> single option
+                const label = document.createElement('label');
+                label.style.display = 'block';
+                label.innerHTML = `<input type="radio" name="variantOption" value="-1" checked> Regular - ₱${parseFloat(defaultPrice).toFixed(2)}`;
+                optionsContainer.appendChild(label);
+                optionsContainer.dataset.defaultPrice = defaultPrice;
+            }
+
+            updateModalPrice();
+            modal.style.display = 'flex';
+        }
+
+        function closeSizeModal() {
+            document.getElementById('sizeModal').style.display = 'none';
+        }
+
+        function updateModalPrice() {
+            const optionsContainer = document.getElementById('modalVariants');
+            const selected = document.querySelector('input[name="variantOption"]:checked');
+            let price = parseFloat(optionsContainer.dataset.defaultPrice || 0);
+
+            if (selected && selected.value !== '-1') {
+                const index = parseInt(selected.value);
+                const variants = Object.values(JSON.parse(document.getElementById('currentVariants')?.textContent || '[]'));
+                if (variants[index]) price = parseFloat(variants[index].price || price);
+            }
+
+            const qty = parseInt(document.getElementById('modalQuantity').value) || 1;
+            const total = price * qty;
+            document.getElementById('modalPrice').textContent = '₱ ' + total.toFixed(2);
+        }
+
+        function modalAddToCart() {
+            const id = document.getElementById('modalProductId').value;
+            const name = document.getElementById('modalProductName').textContent;
+            const image = window.pendingImage || '';
+            const optionsContainer = document.getElementById('modalVariants');
+            const selected = document.querySelector('input[name="variantOption"]:checked');
+            let size = 'Regular';
+            let price = parseFloat(optionsContainer.dataset.defaultPrice || 0);
+            if (selected && selected.value !== '-1') {
+                const idx = parseInt(selected.value);
+                const variants = Object.values(JSON.parse(document.getElementById('currentVariants').textContent || '[]'));
+                if (variants[idx]) {
+                    size = variants[idx].size;
+                    price = parseFloat(variants[idx].price);
+                }
+            }
+            const qty = parseInt(document.getElementById('modalQuantity').value) || 1;
+
+            addToCartLocal(id, name, size, price, qty, image);
+            closeSizeModal();
+        }
+
+        function addToCartLocal(id, name, size, price, quantity=1, image='') {
+            console.log('addToCartLocal called with:', {id, name, size, price, quantity, image});
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let existing = cart.find(item => item.id == id && item.size == size);
+            if (existing) existing.quantity += quantity;
+            else cart.push({ id: id, name: name, size: size, price: parseFloat(price), quantity: quantity, image: image });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            console.log('Cart after adding:', JSON.parse(localStorage.getItem('cart')));
+            updateCartCount();
+
+            if (LOGGED_IN) syncCartToServer();
+
+            alert(`${name} (${size}) added to cart!`);
+        }
+
+        async function syncCartFromServer() {
+            if (!LOGGED_IN) return;
+            try {
+                const res = await fetch('/api/cart');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (Array.isArray(data)) {
+                    localStorage.setItem('cart', JSON.stringify(data));
+                    updateCartCount();
+                }
+            } catch (e) { console.error('Cart sync failed', e); }
+        }
+
+        async function syncCartToServer() {
+            if (!LOGGED_IN) return;
+            try {
+                const cart = JSON.parse(localStorage.getItem('cart')) || [];
+                await fetch('/api/cart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cart)
+                });
+            } catch (e) { console.error('Cart save failed', e); }
+        }
+
+        function updateCartCount() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        // Attach handlers
+        document.querySelectorAll('.add-to-cart-btn').forEach(btn => btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const name = btn.dataset.name;
+            const defaultPrice = parseFloat(btn.dataset.price) || 0;
+            const image = btn.dataset.image || '';
+            let variants = [];
+            try { variants = JSON.parse(btn.dataset.variants || '[]'); } catch (e) { variants = []; }
+
+            // Store current variants serialized for modal access
+            const currentVariantsElem = document.getElementById('currentVariants');
+            if (!currentVariantsElem) {
+                const el = document.createElement('script');
+                el.type = 'application/json';
+                el.id = 'currentVariants';
+                document.body.appendChild(el);
+            }
+            document.getElementById('currentVariants').textContent = JSON.stringify(variants);
+
+            window.pendingBuyNow = false;
+            window.pendingImage = image;
+            openSizeModal(id, name, variants, defaultPrice);
+        }));
+
+        document.querySelectorAll('.buy-now-btn').forEach(btn => btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const name = btn.dataset.name;
+            const defaultPrice = parseFloat(btn.dataset.price) || 0;
+            const image = btn.dataset.image || '';
+            let variants = [];
+            try { variants = JSON.parse(btn.dataset.variants || '[]'); } catch (e) { variants = []; }
+
+            // If there are variants, open modal then perform buy-now from modal. Otherwise, buy now directly
+            if (variants && variants.length > 0) {
+                const currentVariantsElem = document.getElementById('currentVariants');
+                if (!currentVariantsElem) {
+                    const el = document.createElement('script');
+                    el.type = 'application/json';
+                    el.id = 'currentVariants';
+                    document.body.appendChild(el);
+                }
+                document.getElementById('currentVariants').textContent = JSON.stringify(variants);
+                window.pendingBuyNow = true;
+                window.pendingImage = image;
+                openSizeModal(id, name, variants, defaultPrice);
+            } else {
+                // direct buy now
+                buyNow({ id: id, name: name, size: 'Regular', price: defaultPrice, quantity: 1, image: image });
+            }
+        }));
+
+        // buy now from modal
+        function modalBuyNow() {
+            const id = document.getElementById('modalProductId').value;
+            const name = document.getElementById('modalProductName').textContent;
+            const optionsContainer = document.getElementById('modalVariants');
+            const selected = document.querySelector('input[name="variantOption"]:checked');
+            let size = 'Regular';
+            let price = parseFloat(optionsContainer.dataset.defaultPrice || 0);
+            if (selected && selected.value !== '-1') {
+                const idx = parseInt(selected.value);
+                const variants = Object.values(JSON.parse(document.getElementById('currentVariants').textContent || '[]'));
+                if (variants[idx]) {
+                    size = variants[idx].size;
+                    price = parseFloat(variants[idx].price);
+                }
+            }
+            const qty = parseInt(document.getElementById('modalQuantity').value) || 1;
+            const image = window.pendingImage || '';
+
+            buyNow({ id: id, name: name, size: size, price: price, quantity: qty, image: image });
+            closeSizeModal();
+        }
+
+        async function buyNow(item) {
+            if (!LOGGED_IN) {
+                alert('Please log in to use Buy Now');
+                window.location.href = "{{ url_for('user.login') }}";
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/buynow', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(item)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Buy Now failed');
+
+                // Redirect to chat/conversation so user and admin can discuss order
+                window.location.href = "{{ url_for('user.chat') }}";
+            } catch (e) {
+                console.error('buyNow error', e);
+                alert('Buy Now failed: ' + (e.message || e));
+            }
+        }
+
+        // Initialize: if logged in, pull cart from server
+        document.addEventListener('DOMContentLoaded', () => {
+            if (LOGGED_IN) syncCartFromServer(); else updateCartCount();
+        });
+    </script>
+
+    <!-- Size selection modal -->
+    <div id="sizeModal" class="modal" style="display:none; position:fixed; inset:0; align-items:center; justify-content:center; z-index:9999;">
+        <div style="background:white; padding:20px; border-radius:8px; width:320px; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+            <h3 id="modalProductName">Product</h3>
+            <div id="modalVariants" style="margin:10px 0;"></div>
+            <div style="margin:10px 0;">Quantity: <input id="modalQuantity" type="number" value="1" min="1" style="width:60px; margin-left:8px;" onchange="updateModalPrice()"/></div>
+            <div style="margin-bottom:12px">Total: <span id="modalPrice">₱0.00</span></div>
+            <input type="hidden" id="modalProductId" />
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button onclick="closeSizeModal()" class="btn-secondary">Cancel</button>
+                <button onclick="modalAddToCart()" class="btn-primary">Add to Cart</button>                <button onclick="modalBuyNow()" class="btn-primary" style="background:#2ecc71;border-color:#27ae60">Buy Now</button>            </div>
+        </div>
+    </div> 
+    
+</body>
+</html>

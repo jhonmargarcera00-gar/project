@@ -1,0 +1,107 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Admin - Orders{% endblock %}
+
+{% block content %}
+  <h1>Orders Management</h1>
+
+  <style>
+    .search-form {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 5px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-form input {
+      width: 380px;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      background: white;
+    }
+    .search-form button {
+      padding: 5px 10px;
+      height: 50px;
+      background-color: #D35400;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .search-form button:hover {
+      background-color: #E67E22;
+    }
+    .search-results {
+      margin-top: 10px;
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+
+  <div class="search-form">
+    <form method="GET" action="{{ url_for('admin.admin_order') }}" style="display: flex; gap: 10px; flex: 0.1;">
+      <input type="text" name="search" placeholder="🔍 Search by Order ID, Customer, Product, or Status..." value="{{ search_query or '' }}">
+      <button type="submit">Search</button>
+      {% if search_query %}
+        <a href="{{ url_for('admin.admin_order') }}" style="padding: 10px 20px; background-color: #999; color: white; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: flex; align-items: center;">
+          Clear
+        </a>
+      {% endif %}
+    </form>
+  </div>
+  {% if search_query %}
+    <div class="search-results">Found {{ orders|length }} result(s) for "{{ search_query }}"</div>
+  {% endif %}
+
+  <table border="1" cellpadding="10">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Customer Name</th>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Total Price</th>
+        <th>Order Date</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if orders %}
+        {% for order in orders %}
+        <tr>
+          <td>{{ order.id }}</td>               
+          <td>{{ order.customer_name }}</td>   
+          <td>{{ order.product_name }}</td>  
+          <td>{{ order.quantity }}</td>        
+          <td>₱{{ order.total_price }}</td>  
+          <td>{{ order.order_date.strftime('%Y-%m-%d') }}</td>  
+          <td>{{ order.status }}</td>              
+          <td>
+            {% if order.status != "Completed" %}
+              <form method="POST" action="{{ url_for('admin.update_order_status', order_id=order.id) }}" class="inline-form">
+                <input type="hidden" name="status" value="Completed">
+                <button type="submit" class="secondary">✔ Mark as Completed</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.update_order_status', order_id=order.id) }}" class="inline-form">
+                <input type="hidden" name="status" value="Cancelled">
+                <button type="submit" class="secondary">❌ Cancel</button>
+              </form>
+            {% else %}
+              <em>Completed</em>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="8" class="text-center">No orders yet</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+{% endblock %}

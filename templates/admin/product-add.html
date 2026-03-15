@@ -1,0 +1,102 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Add Product{% endblock %}
+
+{% block content %}
+  <h1>Add New Product</h1>
+  <hr>
+
+  <form method="POST" action="{{ url_for('products.add_product') }}" enctype="multipart/form-data">
+    <div class="form-group">
+      <label for="name"><strong>Product Name:</strong></label>
+      <input type="text" id="name" name="name" placeholder="Enter product name" required>
+    </div>
+
+    <div class="form-group">
+      <label for="category"><strong>Category:</strong></label>
+      <select id="category" name="category" required>
+        <option value="">-- Select a Category --</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}">{{ category.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label><strong>Product Sizes and Prices:</strong></label>
+      <div id="sizesContainer">
+        <div class="size-input-group">
+          <input type="text" placeholder="Size (e.g., Small)" name="sizes[]" class="size-input">
+          <input type="number" placeholder="Price" name="prices[]" step="0.01" class="price-input">
+          <button type="button" class="btn-remove" onclick="removeSizeInput(this)">Remove</button>
+        </div>
+      </div>
+      <button type="button" class="secondary" onclick="addSizeInput()">Add Another Size</button>
+    </div>
+
+    <div class="form-group">
+      <label for="image"><strong>Product Image:</strong></label>
+      <input type="file" id="image" name="image" accept="image/*">
+    </div>
+
+    <div class="form-group">
+      <button type="submit" class="primary">Add Product</button>
+      <a href="{{ url_for('products.products') }}"><button type="button" class="secondary">Cancel</button></a>
+    </div>
+  </form>
+
+  <style>
+    .size-input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .size-input, .price-input {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      flex: 1;
+    }
+
+    #category {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      width: 100%;
+      font-size: 16px;
+    }
+
+    .btn-remove {
+      background-color: #d32f2f;
+      color: white;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-remove:hover {
+      background-color: #b71c1c;
+    }
+  </style>
+
+  <script>
+    function addSizeInput() {
+      const container = document.getElementById('sizesContainer');
+      const newGroup = document.createElement('div');
+      newGroup.className = 'size-input-group';
+      newGroup.innerHTML = `
+        <input type="text" placeholder="Size (e.g., Medium)" name="sizes[]" class="size-input">
+        <input type="number" placeholder="Price" name="prices[]" step="0.01" class="price-input">
+        <button type="button" class="btn-remove" onclick="removeSizeInput(this)">Remove</button>
+      `;
+      container.appendChild(newGroup);
+    }
+
+    function removeSizeInput(btn) {
+      btn.parentElement.remove();
+    }
+  </script>
+{% endblock %}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citea - Admin Registration</title>
+    <style>
+       * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Georgia', serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin: 10px;
+    background: url("{{ url_for('static', filename='uploads/1771293486_backgr_-_Copy.png') }}") no-repeat center center/cover;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 0;
+}
+
+.login-container {
+    position: relative;
+    margin-bottom: -180px;
+    z-index: 1;
+    background-color: #5a2d0c;
+    width: 90%;
+    height: auto;
+    max-width: 420px;
+    padding: 50px 40px 40px;
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    border: 4px solid silver;
+}
+
+.login-container::before {
+    content: "";
+    position: absolute;
+    margin: 5px;
+    top: -180px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: #000 url("/static/uploads/logo.png") center/120% no-repeat;
+    border: 0px solid #d7ccc8;
+}
+
+.brand-title {
+    font-size: 30px;
+    text-align: center;
+    color: #fff;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.brand-subtitle {
+    text-align: center;
+    color: #f5e6da;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.form-group label {
+    color: #fff;
+    font-weight: bold;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-bottom: 2px solid #fff;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+}
+
+.form-group input::placeholder {
+    color: #ddd;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-bottom: 2px solid #ffb74d;
+}
+
+.login-btn {
+    width: 100%;
+    background: #e67e22;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 20px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    background: #cf711e;
+}
+
+.divider {
+    text-align: center;
+    color: #fff;
+    margin: 15px 0;
+}
+
+.register-link {
+    text-align: center;
+    color: #fff;
+    font-size: 14px;
+}
+
+.error-msg {
+    color: #ffcccc;
+    font-size: 13px;
+    margin-top: 10px;
+    padding: 8px;
+    background-color: rgba(255,0,0,0.2);
+    border-radius: 5px;
+    display: none;
+}
+
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1 class="brand-title">CiTea Coolers</h1>
+        <p class="brand-subtitle">Admin Registration</p>
+
+        {% if error %}
+            <div class="error-msg" style="display: block;">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+            <div class="form-group">
+                <label for="name">Username</label>
+                <input type="text" id="name" name="name" placeholder="Choose a username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Choose a password" required>
+            </div>
+            <div id="loginError" class="error-msg"></div>
+            <button type="submit" class="login-btn">Register</button>
+        </form>
+
+        <div class="divider">OR</div>
+        <div class="register-link">
+            <a href="{{ url_for('admin.admin_login') }}" style="color: #FFD700;">Back to login</a>
+        </div>
+        <div class="register-link" style="margin-top: 30px; font-size: 12px;">
+            <a href="{{ url_for('user.index') }}" style="color: #666;">Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        function validateLogin() {
+            const username = document.getElementById('name').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorDiv = document.getElementById('loginError');
+            if (!username || !password) {
+                errorDiv.textContent = 'Please fill in all fields';
+                errorDiv.style.display = 'block';
+                return false;
+            }
+            if (username.length < 3) {
+                errorDiv.textContent = 'Username must be at least 3 characters';
+                errorDiv.style.display = 'block';
+                return false;
+            }
+            if (password.length < 6) {
+                errorDiv.textContent = 'Password must be at least 6 characters';
+                errorDiv.style.display = 'block';
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

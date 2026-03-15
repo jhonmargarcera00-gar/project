@@ -1,0 +1,289 @@
+<!-- Checkout page removed. Users now go directly to conversation/chat after checkout. See /api/checkout endpoint. -->
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - CiTea Coolers</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f8f8;
+        }
+
+        .top-nav-bar {
+            background-color: #5D2906;
+            border-bottom: 2px solid #D35400;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+
+        .nav-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        .main-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #D35400;
+            color: #5D2906;
+        }
+
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .checkout-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .section-subtitle {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #5D2906;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #D35400;
+            box-shadow: 0 0 5px rgba(211, 84, 0, 0.3);
+        }
+
+        .order-summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .order-summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-summary-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-top: 2px solid #D35400;
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #D35400;
+        }
+
+        .error-msg {
+            color: #d32f2f;
+            font-size: 14px;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #ffebee;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            background-color: #D35400;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-checkout:hover {
+            background-color: #E67E22;
+        }
+
+        .btn-cancel {
+            width: 100%;
+            background-color: #5D2906;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-cancel:hover {
+            background-color: #7D3910;
+        }
+    </style>
+</head>
+<body>
+    <nav class="top-nav-bar">
+        <div class="nav-brand">🍵 CiTea Coolers</div>
+    </nav>
+
+    <div class="main-container">
+        <h1 class="section-title">💳 Checkout</h1>
+
+        <form method="POST" action="{{ url_for('user.checkout') }}" onsubmit="return validateCheckout()">
+            <input type="hidden" name="cart_data" id="cartData">
+            <div class="checkout-container">
+                <div class="checkout-section">
+                    <h2 class="section-subtitle">📋 Billing Information</h2>
+                    <div class="form-group">
+                        <label for="fullName">Full Name *</label>
+                        <input type="text" id="fullName" name="fullName" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" placeholder="john@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactNumber">Contact Number *</label>
+                        <input type="tel" id="contactNumber" name="contactNumber" placeholder="09xxxxxxxxx" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="deliveryAddress">Delivery Address *</label>
+                        <textarea id="deliveryAddress" name="deliveryAddress" placeholder="House #, Street, Barangay, City" rows="3" required></textarea>
+                    </div>
+                </div>
+
+                <div class="checkout-section">
+                    <h2 class="section-subtitle">📦 Order Summary</h2>
+                    <div id="orderItems" style="max-height: 250px; overflow-y: auto;"></div>
+                    <div class="order-summary-total">
+                        <span>Total Amount:</span>
+                        <span id="totalAmount">₱0.00</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentMethod">Payment Method *</label>
+                        <select id="paymentMethod" name="paymentMethod" required>
+                            <option value="">Select payment method</option>
+                            <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+                            <option value="Online Transfer">Online Transfer</option>
+                            <option value="Credit Card">Credit Card</option>
+                        </select>
+                    </div>
+                    <div id="errorMsg" class="error-msg"></div>
+                    <button type="submit" class="btn-checkout">Complete Order</button>
+                    <a href="{{ url_for('user.cart') }}" style="text-decoration: none;">
+                        <button type="button" class="btn-cancel">Back to Cart</button>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function loadOrderSummary() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let orderItems = document.getElementById('orderItems');
+            let total = 0;
+
+            if (cart.length === 0) {
+                orderItems.innerHTML = '<p style="color: #999;">Your cart is empty</p>';
+                return;
+            }
+
+            let html = '';
+            cart.forEach(item => {
+                let subtotal = item.price * item.quantity;
+                total += subtotal;
+                html += `
+                    <div class="order-summary-item" style="display:flex;align-items:center;gap:8px;">
+                        <img src="${item.image || ''}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:4px;" onerror="this.style.display='none'">
+                        <span>${item.name} (x${item.quantity})</span>
+                        <span>₱${subtotal.toFixed(2)}</span>
+                    </div>
+                `;
+            });
+
+            orderItems.innerHTML = html;
+            document.getElementById('totalAmount').textContent = '₱' + total.toFixed(2);
+        }
+
+        function validateCheckout() {
+            const fullName = document.getElementById('fullName').value.trim();
+            const contactNumber = document.getElementById('contactNumber').value.trim();
+            const deliveryAddress = document.getElementById('deliveryAddress').value.trim();
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const errorDiv = document.getElementById('errorMsg');
+
+            if (!fullName || !contactNumber || !deliveryAddress || !paymentMethod) {
+                errorDiv.textContent = 'Please fill out all required fields.';
+                errorDiv.style.display = 'block';
+                return false;
+            }
+
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) {
+                errorDiv.textContent = 'Your cart is empty. Please add items before checking out.';
+                errorDiv.style.display = 'block';
+                return false;
+            }
+
+            // Attach cart data to hidden input for server processing
+            document.getElementById('cartData').value = JSON.stringify(cart);
+            return true;
+        }
+
+        loadOrderSummary();
+    </script>
+</body>
+</html>

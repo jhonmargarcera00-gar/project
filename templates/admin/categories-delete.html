@@ -1,0 +1,34 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Delete Category{% endblock %}
+
+{% block content %}
+  <h1>⚠️ Delete Category</h1>
+  <hr>
+
+  <div style="max-width: 500px; background-color: #ffebee; padding: 20px; border-radius: 8px; border-left: 4px solid #d32f2f;">
+    <h3 style="color: #d32f2f; margin-bottom: 15px;">Confirm Delete</h3>
+    <p style="margin-bottom: 20px;">Are you sure you want to delete this category?</p>
+    
+    <p style="background-color: #fff; padding: 10px; border-radius: 4px; margin-bottom: 20px;">
+      <strong>Category Name:</strong> {{ category.name }}
+    </p>
+
+    <div style="display: flex; gap: 10px;">
+      <form method="POST" action="{{ url_for('categories.delete_categories', id=category.id) }}" style="display: inline;">
+        <button type="submit" style="background-color: #d32f2f; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Delete</button>
+      </form>
+      <a href="{{ url_for('categories.categories') }}" style="background-color: #5D2906; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; display: inline-block;">Cancel</a>
+    </div>
+  </div>
+{% endblock %}
+
+  <div class="container">
+    <h1>Delete Category</h1>
+    <p>Select a category from the panel above to delete it.</p>
+    <a href="categories.html"><button class="secondary">Back to Categories</button></a>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

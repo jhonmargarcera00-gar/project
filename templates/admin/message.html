@@ -1,0 +1,117 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+  <style>
+    .conversations-container {
+      margin-top: 20px;
+    }
+
+    .conversation-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #b45a2a;
+      padding: 14px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .conversation-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .conversation-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .conversation-info h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .conversation-preview {
+      font-size: 13px;
+      opacity: 0.85;
+      max-width: 260px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conversation-time {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .unread-badge {
+      background: #ff3b3b;
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+  </style>
+
+  <h1>💬 Messages</h1>
+  <p>Manage customer conversations</p>
+  <hr>
+
+  <div class="conversations-container">
+    {% if conversations %}
+      {% for conv_id, latest_msg in conversations.items() %}
+      <a href="{{ url_for('admin.admin_view_message', conversation_id=conv_id) }}" class="no-decoration">
+
+        <div class="conversation-item">
+
+          <!-- LEFT SIDE (AVATAR + INFO) -->
+          <div class="conversation-left">
+            {% if latest_msg.sender_user and latest_msg.sender_user.profile_pic %}
+              <img
+                src="{% if latest_msg.sender_user.profile_pic.startswith('/') %}{{ latest_msg.sender_user.profile_pic }}{% else %}{{ url_for('static', filename=latest_msg.sender_user.profile_pic) }}{% endif %}"
+                class="conversation-avatar"
+                alt="{{ latest_msg.sender_name }}"
+              >
+            {% else %}
+              <div class="conversation-avatar" style="background: #D35400; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;">👤</div>
+            {% endif %}
+
+            <div class="conversation-info">
+              <h3>{{ latest_msg.sender_name }}</h3>
+              <div class="conversation-preview">
+                {{ (latest_msg.content if latest_msg.content else latest_msg.message_content)[:50] }}...
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT SIDE (TIME + BADGE) -->
+          <div style="text-align: right;">
+            <div class="conversation-time">
+              {{ latest_msg.created_at.strftime('%m/%d %H:%M') }}
+            </div>
+
+            {% if not latest_msg.is_read %}
+              <div class="unread-badge">New</div>
+            {% endif %}
+          </div>
+
+        </div>
+      </a>
+      {% endfor %}
+    {% else %}
+      <p class="text-center" style="color: rgba(255,255,255,0.6);">No messages yet</p>
+    {% endif %}
+  </div>
+{% endblock %}

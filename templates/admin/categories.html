@@ -1,0 +1,44 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+  <h1>Categories</h1>
+  <p>Manage product categories</p>
+  <hr>
+
+  <table border="1" cellpadding="10">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Category Name</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if categories %}
+        {% for cat in categories %}
+        <tr>
+          <td>{{ cat.id }}</td>
+          <td>{{ cat.name }}</td>
+          <td>{{ cat.description or 'N/A' }}</td>
+          <td>
+            <a href="{{ url_for('categories.edit_categories', id=cat.id) }}"><button class="secondary">Edit</button></a>
+            <form method="POST" action="{{ url_for('categories.delete_categories', id=cat.id) }}" class="inline-form">
+              <button type="submit" class="secondary" onclick="return confirm('Are you sure?')">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="4" class="text-center">No categories yet</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  <hr>
+  <a href="{{ url_for('categories.categories_add') }}"><button class="primary">Add New Category</button></a>
+{% endblock %}

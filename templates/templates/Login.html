@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citea - Login Page</title>
+    <style>
+       * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Georgia', serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin: 10px;
+    
+    /* WOOD BACKGROUND */
+    background: url("{{ url_for('static', filename='uploads/1771293486_backgr_-_Copy.png') }}") no-repeat center center/cover;
+    position: relative;
+}
+
+/* Dark overlay para mas readable */
+body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 0;
+}
+
+.login-container {
+    position: relative;
+    margin-bottom: -180px;
+    z-index: 1;
+    background-color: #5a2d0c;
+    width: 90%;
+    height: auto;
+    max-width: 420px;
+    padding: 50px 40px 40px;
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    border: 4px solid silver;
+}
+
+/* LOGO PLACEHOLDER (Pwede mo lagyan ng background-image) */
+.login-container::before {
+    content: "";
+    position: absolute;
+    margin: 5px;
+    top: -180px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: #000 url("/static/uploads/logo.png") center/120% no-repeat;
+    border: 0px solid #d7ccc8;
+}
+
+/* Title */
+.brand-title {
+    font-size: 30px;
+    text-align: center;
+    color: #fff;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.brand-subtitle {
+    text-align: center;
+    color: #f5e6da;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+/* Labels */
+.form-group label {
+    color: #fff;
+    font-weight: bold;
+}
+
+/* Inputs */
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-bottom: 2px solid #fff;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+}
+
+.form-group input::placeholder {
+    color: #ddd;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-bottom: 2px solid #ffb74d;
+}
+
+/* Login Button */
+.login-btn {
+    width: 100%;
+    background: #e67e22;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 20px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    background: #ff9800;
+}
+
+/* Divider */
+.divider {
+    text-align: center;
+    margin: 20px 0;
+    font-size: 14px;
+    color: #f5e6da;
+}
+
+/* Register links */
+.register-link {
+    text-align: center;
+    font-size: 14px;
+    color: #f5e6da;
+}
+
+.register-link a {
+    color: #ffcc80;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+
+/* Error */
+.error-msg {
+    color: #ffcccc;
+    font-size: 13px;
+    margin-top: 10px;
+    padding: 8px;
+    background-color: rgba(255,0,0,0.2);
+    border-radius: 5px;
+    display: none;
+}
+
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1 class="brand-title">CiTea Coolers</h1>
+        <p class="brand-subtitle">Login to your account</p>
+
+        {% if error %}
+            <div class="error-msg" style="display: block;">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('user.login') }}" onsubmit="return validateLogin()">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+
+            <div id="loginError" class="error-msg"></div>
+
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+
+        <div class="divider">OR</div>
+
+        <div class="register-link">
+            Don't have an account? <a href="{{ url_for('user.register') }}">Register here</a>
+        </div>
+        <div class="register-link" style="margin-top:10px;">
+            <a href="{{ url_for('admin.admin_login') }}">Administrator login</a>
+        </div>
+
+        <div class="register-link" style="margin-top: 30px; font-size: 12px;">
+            <a href="{{ url_for('user.index') }}" style="color: #666;">Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        function validateLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            if (!username || !password) {
+                errorDiv.textContent = 'Please fill in all fields';
+                errorDiv.style.display = 'block';
+                return false;
+            }
+
+            if (username.length < 3) {
+                errorDiv.textContent = 'Username must be at least 3 characters';
+                errorDiv.style.display = 'block';
+                return false;
+            }
+
+            if (password.length < 6) {
+                errorDiv.textContent = 'Password must be at least 6 characters';
+                errorDiv.style.display = 'block';
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+</body>
+</html>

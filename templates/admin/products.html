@@ -1,0 +1,113 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+  <h1>Products</h1>
+  <p>Manage all products</p>
+  <hr>
+
+    <style>
+    .search-form {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 5px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-form input {
+      width: 380px;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      background: white;
+    }
+    .search-form button {
+      padding: 5px 10px;
+      height: 50px;
+      background-color: #D35400;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .search-form button:hover {
+      background-color: #E67E22;
+    }
+    .search-results {
+      margin-top: 10px;
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+  <div class="search-form">
+  <form method="GET" action=""  style="display: flex; gap: 10px; flex: 0.1;">
+    <input type="text" name="search" placeholder="Search products by name or ID" value="{{ search_query or '' }}" />
+    <button type="submit">Search</button>
+    {% if search_query %}
+      <a href="{{ url_for('products.products') }}" style="padding: 10px 20px; background-color: #999; color: white; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: flex; align-items: center;">
+        Clear
+      </a>
+    {% endif %}
+  </form>
+  </div>
+  <table border="1" cellpadding="10">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Image</th>
+        <th>Product Name</th>
+        <th>Sizes & Prices</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if products %}
+        {% for prod in products %}
+        <tr>
+          <td>{{ prod.id }}</td>
+          <td>
+            {% if prod.image %}
+              <img src="{{ url_for('static', filename=prod.image) }}" alt="{{ prod.name }}" style="width: 50px; height: 50px; object-fit: cover;">
+            {% else %}
+              <em>No image</em>
+            {% endif %}
+          </td>
+          <td>{{ prod.name }}</td>
+          <td>
+            {% if prod.variants %}
+              {% for variant in prod.variants %}
+                <div>{{ variant.size or 'Regular' }}: ₱{{ variant.price }}</div>
+              {% endfor %}
+            {% else %}
+              ₱{{ prod.price if prod.price else 'N/A' }}
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('products.edit_product', id=prod.id) }}"><button class="secondary">Edit</button></a>
+            <form method="POST" action="{{ url_for('products.delete_product', id=prod.id) }}" class="inline-form">
+              <button type="submit" class="secondary" onclick="return confirm('Are you sure?')">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="5" class="text-center">No products yet</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  <hr>
+  <a href="{{ url_for('products.add_product') }}"><button class="primary">Add New Product</button></a>
+
+  <style>
+    .inline-form {
+      display: inline;
+    }
+  </style>
+{% endblock %}
